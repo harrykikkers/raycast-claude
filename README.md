@@ -1,4 +1,7 @@
 # Raycast-Claude Extension
 
-This repo is to improve how I use Raycasts' Spotlight which is an adaptation of the macOS spotlight with more features.
-The goal was to be able to access Claude and start a chat super easily through Raycast.
+This repo is to improve how I use Raycasts' command bar which is an adaptation of the macOS Spotlight with more features.
+The goal is to be able to access Claude and start a chat super easily through Raycast.
+
+Anthropic already has an extension for Raycast called Claude but an **API** key is required for it.
+Raycast also has plans that include various AI models and extra features but this also costs money.
