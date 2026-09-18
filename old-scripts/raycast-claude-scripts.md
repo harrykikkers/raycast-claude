@@ -1,5 +1,9 @@
 # Raycast Script Command
 
+> **Superseded by [`claude-bar/`](../claude-bar/README.md)**, a Raycast extension that adds
+> streaming replies, a visible conversation, and markdown rendering. These scripts are kept
+> for reference only.
+
 ## How it works
 
 Raycast scans folders you register and turns any executable script into a searchable
@@ -15,16 +19,17 @@ So the script's entire job is: take the typed text, pass it to `claude -p`, prin
 claude -p "your question" --output-format json --restricted --disable-slash-commands
 ```
 
-- `--restricted` — removes tools that run code (Bash, REPL). Turns the coding agent into a chat.
-- `--disable-slash-commands` — skips skill loading. Without these two, a two-word reply
-  cost 8,557 cache-creation tokens on my machine.
+- `--restricted` — removes the tools that run code (Bash, REPL and similar) and WebFetch, and
+  confines the file tools to the working directory. It does not make it a pure chat: Read,
+  Write, Edit, Glob, Grep, WebSearch and Task are still available.
+- `--disable-slash-commands` — skips skill loading.
 - `--output-format json` — reply text lands in `.result`, plus `.session_id` and `.is_error`.
 
 Verified field names, not guessed.
 
 ## The script
 
-The working copies are `scripts/ask-claude.sh` and `scripts/followup-claude.sh`.
+The working copies are `old-scripts/ask-claude.sh` and `old-scripts/followup-claude.sh`.
 
 `cd /tmp` matters: run from a repo and the CLI picks up that project's `CLAUDE.md` and
 config, which is slower and pollutes the answer with project context.
@@ -42,7 +47,7 @@ echo "$OUT" | jq -r '.result'
 
 ## Wiring it up
 
-1. Raycast → Settings → Extensions → **Scripts** → add `~/repos/my-raycast/scripts`
+1. Raycast → Settings → Extensions → **Scripts** → add `~/repos/raycast-claude/old-scripts`
 2. Find "Ask Claude" in Raycast, open the **Actions** menu, assign an alias (e.g. `c`)
    and/or a dedicated hotkey
 
