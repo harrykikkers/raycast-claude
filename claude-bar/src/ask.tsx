@@ -26,6 +26,16 @@ function stepSize(pending: string): number {
   return n;
 }
 
+const TITLE_MAX = 40;
+
+// List rows show a short preview of the prompt; the full prompt is in the detail pane.
+function shortTitle(prompt: string): string {
+  const chars = Array.from(prompt.replace(/\s+/g, " "));
+  if (chars.length <= TITLE_MAX) return chars.join("");
+  const head = chars.slice(0, TITLE_MAX - 1).join("");
+  return `${head.trimEnd()}…`;
+}
+
 function toMarkdown(m: Message): string {
   let md = `**You:** ${m.prompt}\n\n---\n\n${m.reply || (m.status === "streaming" ? "_Thinking…_" : "")}`;
   if (m.status === "stopped") md += "\n\n_Stopped._";
@@ -202,7 +212,7 @@ export default function Command() {
           <List.Item
             key={m.id}
             id={m.id}
-            title={m.prompt}
+            title={shortTitle(m.prompt)}
             icon={
               m.status === "streaming"
                 ? Icon.CircleProgress
