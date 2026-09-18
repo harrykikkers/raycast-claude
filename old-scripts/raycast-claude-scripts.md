@@ -47,7 +47,7 @@ echo "$OUT" | jq -r '.result'
 
 ## Wiring it up
 
-1. Raycast → Settings → Extensions → **Scripts** → add `~/repos/raycast-claude/old-scripts`
+1. Raycast → Settings → Extensions → **Scripts** → add the `old-scripts/` folder from your clone
 2. Find "Ask Claude" in Raycast, open the **Actions** menu, assign an alias (e.g. `c`)
    and/or a dedicated hotkey
 

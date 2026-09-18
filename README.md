@@ -1,10 +1,11 @@
 # Raycast-Claude Extension
 
 Chat with Claude from Raycast's command bar, using a Claude Pro subscription through the Claude Code CLI.
-No API key and no extra cost.
+No API key needed, as long as the CLI is logged in with claude.ai and `ANTHROPIC_API_KEY` isn't
+set (see [Billing](claude-bar/README.md#billing)).
 
-The goal is to start a Claude chat from Raycast (a Spotlight replacement for macOS with more features) as
-easily as running a search. The existing Claude extension in the Raycast Store needs an **API** key, and
+Start a Claude chat from Raycast as
+easy as possible for quick answers. The existing Claude extension in the Raycast Store needs an **API** key, and
 Raycast's own AI features need a paid Raycast plan.
 
 ## Quick start

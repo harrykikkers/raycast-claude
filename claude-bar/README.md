@@ -1,7 +1,8 @@
 # Claude Bar
 
 A Spotlight-style Claude chat for Raycast that runs on a Claude Pro subscription (Max should work) through
-the Claude Code CLI. No API key, no extra cost.
+the Claude Code CLI. No API key needed, as long as the CLI uses your claude.ai login (see
+[Billing](#billing)).
 
 The CLI is the backend. The extension replaces the UI: replies stream in as they are
 generated, follow-up questions keep the conversation's context, and replies render as
@@ -15,6 +16,14 @@ markdown.
 - Node.js 22.22.2 or later
 
 No `.env` file is needed. The CLI reads its login from the macOS Keychain.
+
+## Billing
+
+Messages count against your subscription's usage limits, the same allowance as claude.ai and Claude Code.
+
+If `ANTHROPIC_API_KEY` is set where the CLI can see it, the CLI may use that key instead of your claude.ai
+login, and every message is then billed per token to the key's Console account. The extension passes Raycast's
+environment to the CLI and doesn't check which login is in use. After adding an API key anywhere on your Mac, be sure that this is using your subscription and not an API_KEY.
 
 ## Install
 
@@ -51,8 +60,9 @@ of the conversation lives only in memory and is gone when Raycast closes the com
 however, does save a transcript of every session to `~/.claude/projects/<temp-dir-slug>/` as
 a `.jsonl` file (the slug is the temp directory's real path with every non-alphanumeric
 character replaced by `-`). That is what `--resume` reads to continue a conversation. Claude
-Code prunes old transcripts after `cleanupPeriodDays` (365 in the user settings here), but
-`--restricted` ignores user settings files, so these runs may fall back to the default.
+Code prunes old transcripts after `cleanupPeriodDays` (default 30), but `--restricted` ignores
+user, project and local settings files, so a `cleanupPeriodDays` set in one of those does not
+apply to these runs.
 
 ## How it works
 
@@ -72,8 +82,8 @@ claude -p <prompt> --output-format stream-json --include-partial-messages --verb
 
 - **Conversation:** the session ID from the first message's `system/init` event is passed
   to `--resume` on the next message. That is what makes it a conversation.
-- **Streaming:** `content_block_delta` text is shown in paced steps every 30 ms, and the rest keeps typing out after the CLI finishes.
-  instead of re-rendering on every token.
+- **Streaming:** `content_block_delta` text is shown in paced steps every 30 ms
+  instead of re-rendering on every token, and the rest keeps typing out after the CLI finishes.
 - **Tools:** web search only. `--restricted` alone still leaves the Read, Write and Edit
   tools in, and `--strict-mcp-config` stops claude.ai connectors (MCP servers) from loading.
   Web search must be pre-approved with `--allowedTools`, because `-p` mode cannot ask for
