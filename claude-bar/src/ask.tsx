@@ -12,7 +12,19 @@ interface Message {
   error?: string;
 }
 
-const FLUSH_MS = 50;
+// The CLI delivers text in uneven bursts ("1", then "2\n3\n4\n5", ...). Rather than showing each
+// burst at once, reveal the backlog a few characters per tick so it reads like typing. The step
+// scales with the backlog, so a long burst plays out over ~DRAIN_TICKS ticks instead of lagging.
+const TICK_MS = 30;
+const DRAIN_TICKS = 8;
+
+// How many characters to reveal from `pending` this tick, never splitting a surrogate pair.
+function stepSize(pending: string): number {
+  let n = Math.min(pending.length, Math.max(1, Math.ceil(pending.length / DRAIN_TICKS)));
+  const code = pending.charCodeAt(n - 1);
+  if (code >= 0xd800 && code <= 0xdbff && n < pending.length) n++;
+  return n;
+}
 
 function toMarkdown(m: Message): string {
   let md = `**You:** ${m.prompt}\n\n---\n\n${m.reply || (m.status === "streaming" ? "_Thinking…_" : "")}`;
@@ -31,6 +43,8 @@ export default function Command() {
   const bufferRef = useRef("");
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const activeIdRef = useRef<string | null>(null);
+  // Set when the CLI reports done; the status is applied once the backlog has been typed out.
+  const doneRef = useRef(false);
 
   const streaming = messages.some((m) => m.status === "streaming");
 
@@ -38,7 +52,7 @@ export default function Command() {
     setMessages((prev) => prev.map((m) => (m.id === id ? { ...m, ...patch(m) } : m)));
   }, []);
 
-  // Move buffered deltas into state; called on the interval and once more when the turn ends.
+  // Move all buffered text into state at once; used when stopping or on error.
   const flush = useCallback(() => {
     const id = activeIdRef.current;
     const chunk = bufferRef.current;
@@ -56,9 +70,24 @@ export default function Command() {
       if (id) update(id, () => ({ status, error }));
       activeIdRef.current = null;
       abortRef.current = null;
+      doneRef.current = false;
     },
     [flush, update],
   );
+
+  // Reveal the next few buffered characters; once the CLI is done and the buffer is empty, finish.
+  const tick = useCallback(() => {
+    const id = activeIdRef.current;
+    const pending = bufferRef.current;
+    if (!id) return;
+    if (!pending) {
+      if (doneRef.current) finish("done");
+      return;
+    }
+    const n = stepSize(pending);
+    bufferRef.current = pending.slice(n);
+    update(id, (m) => ({ reply: m.reply + pending.slice(0, n) }));
+  }, [finish, update]);
 
   // Kill any running process when the command unmounts, so dismissing Raycast leaves nothing behind.
   useEffect(
@@ -80,11 +109,12 @@ export default function Command() {
     const id = `${Date.now()}`;
     activeIdRef.current = id;
     bufferRef.current = "";
+    doneRef.current = false;
     setMessages((prev) => [{ id, prompt, reply: "", status: "streaming" }, ...prev]);
     setSelectedId(id);
     setSearchText("");
 
-    timerRef.current = setInterval(flush, FLUSH_MS);
+    timerRef.current = setInterval(tick, TICK_MS);
     const abort = askClaude({
       prompt,
       sessionId: sessionIdRef.current,
@@ -94,7 +124,9 @@ export default function Command() {
       onDelta: (text) => {
         bufferRef.current += text;
       },
-      onDone: () => finish("done"),
+      onDone: () => {
+        doneRef.current = true; // tick() finishes once the backlog is typed out
+      },
       onError: (msg) => {
         finish("error", msg);
         showToast({ style: Toast.Style.Failure, title: "Claude error", message: msg });
@@ -105,12 +137,13 @@ export default function Command() {
     });
     // askClaude can fail synchronously (missing binary), in which case finish() already ran.
     if (activeIdRef.current === id) abortRef.current = abort;
-  }, [searchText, flush, finish]);
+  }, [searchText, tick, finish]);
 
   const stop = useCallback(() => {
     if (!abortRef.current) return;
     abortRef.current();
-    finish("stopped");
+    // If the reply had already arrived and was only still typing out, it's complete, not stopped.
+    finish(doneRef.current ? "done" : "stopped");
   }, [finish]);
 
   const newChat = useCallback(() => {
@@ -120,6 +153,7 @@ export default function Command() {
     abortRef.current = null;
     activeIdRef.current = null;
     bufferRef.current = "";
+    doneRef.current = false;
     sessionIdRef.current = undefined;
     setMessages([]);
     setSelectedId(undefined);

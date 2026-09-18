@@ -72,7 +72,7 @@ claude -p <prompt> --output-format stream-json --include-partial-messages --verb
 
 - **Conversation:** the session ID from the first message's `system/init` event is passed
   to `--resume` on the next message. That is what makes it a conversation.
-- **Streaming:** `content_block_delta` text is buffered and pushed to the UI every 50 ms,
+- **Streaming:** `content_block_delta` text is shown in paced steps every 30 ms, and the rest keeps typing out after the CLI finishes.
   instead of re-rendering on every token.
 - **Tools:** web search only. `--restricted` alone still leaves the Read, Write and Edit
   tools in, and `--strict-mcp-config` stops claude.ai connectors (MCP servers) from loading.
