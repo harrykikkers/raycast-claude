@@ -1,0 +1,42 @@
+{
+  "$schema": "https://www.raycast.com/schemas/extension.json",
+  "name": "claude-bar",
+  "title": "Claude Bar",
+  "description": "A Spotlight-style Claude chat, running on your Claude Pro subscription via the Claude Code CLI.",
+  "icon": "icon.png",
+  "author": "harry_kikkers",
+  "license": "MIT",
+  "platforms": [
+    "macOS"
+  ],
+  "categories": [
+    "Productivity",
+    "Developer Tools"
+  ],
+  "commands": [
+    {
+      "name": "ask",
+      "title": "Ask Claude",
+      "description": "Open a fresh Claude chat",
+      "mode": "view"
+    }
+  ],
+  "scripts": {
+    "dev": "ray develop",
+    "build": "ray build -e dist",
+    "lint": "ray lint",
+    "fix-lint": "ray lint --fix"
+  },
+  "dependencies": {
+    "@raycast/api": "^2.4.1",
+    "@raycast/utils": "^2.3.1"
+  },
+  "devDependencies": {
+    "@raycast/eslint-config": "^2.2.0",
+    "@types/node": "^26.6.1",
+    "@types/react": "^19.0.10",
+    "eslint": "^10.10.0",
+    "prettier": "^3.9.8",
+    "typescript": "^5.9.3"
+  }
+}
